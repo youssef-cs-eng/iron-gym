@@ -1,0 +1,1 @@
+iron-gym-intro.mp4 is a short promotional montage created from the gym photos already included in the project (images/gym-hero.jpeg and images/gym-hall.jpeg). Replace it with your own real gym footage anytime, keeping the same filename, or update the source path in index.html.
