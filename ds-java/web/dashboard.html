@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050214">
+<title>IRON GYM | هياكل البيانات</title>
+<style>
+:root{
+  --bg:#050214; --bg-soft:#11062e; --card:#190942; --card-light:#250e5e;
+  --text:#fff; --muted:#ff9ef5; --soft:#cfc4ee; --accent:#00ff66; --accent-dark:#00cc52;
+  --pink:#ff00aa; --line:rgba(255,0,170,.35); --danger:#ff4d6d; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px}
+a{color:var(--accent)}
+.container{width:min(1200px,94%);margin:auto}
+header{position:sticky;top:0;z-index:20;background:rgba(5,2,20,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;flex-wrap:wrap}
+.logo{font-size:1.35rem;font-weight:900;letter-spacing:1px;color:#fff;text-decoration:none}
+.logo span{color:var(--accent)}
+.logo small{font-size:.75rem;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--soft)}
+.links a:hover{border-color:var(--accent);color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;font-size:.85rem;padding:6px 12px;border-radius:999px;background:var(--card);color:#fff;text-decoration:none;border:1px solid transparent}
+.tabs a:hover{border-color:var(--accent)}
+.status{margin:14px 0 6px;padding:10px 14px;border-radius:12px;font-size:.9rem;border:1px solid}
+.status.on{background:rgba(0,255,102,.08);border-color:rgba(0,255,102,.4);color:#b9ffd3}
+.status.off{background:rgba(255,77,109,.1);border-color:rgba(255,77,109,.5);color:#ffc2cd}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.stat{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--accent)}
+.stat span{font-size:.85rem;color:var(--soft)}
+section.card{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:16px 0;scroll-margin-top:110px}
+.card h2{font-size:1.15rem;margin-bottom:4px}
+.card h2 .ds{font-size:.75rem;background:var(--pink);color:#fff;padding:2px 9px;border-radius:999px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap;direction:ltr;display:inline-block}
+.hint{color:var(--soft);font-size:.86rem;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.grid-form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid-form .wide{grid-column:1/-1}
+label{display:block;font-size:.82rem;color:var(--soft);margin-bottom:3px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #3a2575;background:#0d0626;color:#fff;font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,0,170,.25)}
+.row input,.row select{width:auto;flex:1 1 160px}
+button,.btn{font:inherit;font-size:.9rem;font-weight:700;padding:10px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;background:var(--card-light);color:#fff;white-space:nowrap}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--accent);color:#050214}
+.pink{background:var(--pink)}
+.ghost{background:transparent;border-color:var(--line)}
+.danger{background:var(--danger)}
+.small{padding:6px 10px;font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent}
+.seg button.on{background:var(--accent);color:#050214}
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid #2c1a5e;margin-top:10px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid #2c1a5e;font-size:.88rem;vertical-align:middle}
+th{background:var(--card);color:var(--muted);font-weight:700}
+td .acts{display:flex;gap:5px;flex-wrap:wrap}
+tr.hl td{background:rgba(0,255,102,.08)}
+.empty{color:var(--soft);padding:14px;text-align:center}
+/* --- drawings of the structures --- */
+.viz{display:flex;align-items:center;gap:0;overflow-x:auto;padding:28px 6px 30px;direction:ltr;min-height:100px}
+.node{flex:0 0 auto;position:relative;background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:7px 10px;min-width:84px;max-width:150px;text-align:center;font-size:.8rem}
+.node .v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:auto}
+.node .i{display:block;color:var(--soft);font-size:.7rem}
+.node.cur{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,0,170,.35)}
+.tag{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;background:var(--pink);color:#fff;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.tag.t2{top:auto;bottom:-22px;background:var(--accent);color:#050214}
+.arrow{flex:0 0 auto;color:var(--accent);font-weight:900;padding:0 5px;font-size:1rem}
+.null{flex:0 0 auto;color:var(--soft);font-size:.75rem;border:1px dashed #5a4790;border-radius:8px;padding:5px 8px}
+.more{flex:0 0 auto;color:var(--soft);padding:0 8px}
+.cells{display:flex;gap:4px;overflow-x:auto;padding:28px 4px 26px;direction:ltr}
+.cell{flex:0 0 auto;position:relative;width:96px;min-height:54px;border:2px solid #4a2f8f;border-radius:8px;background:#0d0626;text-align:center;font-size:.75rem;padding:4px}
+.cell.full{border-color:var(--accent);background:var(--card)}
+.cell .idx{display:block;color:var(--soft);font-size:.68rem}
+.cell .v{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stackbox{display:flex;flex-direction:column;gap:4px;max-width:340px;margin-top:8px}
+.stackbox .it{background:var(--card);border:2px solid #4a2f8f;border-radius:8px;padding:6px 10px;font-size:.82rem;display:flex;justify-content:space-between;gap:8px}
+.stackbox .it.top{border-color:var(--pink)}
+.stackbox .it b{color:var(--muted);font-size:.72rem;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+.current{background:var(--card);border:1px solid var(--pink);border-radius:12px;padding:12px;margin:10px 0}
+.current strong{font-size:1.1rem}
+.log{list-style:none;max-height:320px;overflow-y:auto}
+.log li{padding:7px 4px;border-bottom:1px solid #2c1a5e;font-size:.86rem;display:flex;gap:10px}
+.log li time{color:var(--muted);white-space:nowrap;font-size:.78rem;direction:ltr}
+.log li:first-child{color:var(--accent)}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
+.plan{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:10px;text-align:center}
+.plan .idx{color:var(--pink);font-weight:700;font-size:.8rem}
+.plan b{display:block;direction:rtl}
+.plan span{color:var(--soft);font-size:.85rem;display:block}
+.bar{height:8px;background:var(--accent);border-radius:999px;margin-top:3px;min-width:2px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.note{background:rgba(255,0,170,.08);border-inline-start:4px solid var(--pink);padding:10px 12px;border-radius:8px;font-size:.86rem;margin-top:10px}
+.toast{visibility:hidden;position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--card-light);border:1px solid var(--accent);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;transition:transform .25s;max-width:92%;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:.92rem}
+.toast.show{visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger)}
+footer{color:var(--soft);text-align:center;font-size:.8rem;padding:20px 0 30px}
+@media (max-width:900px){
+  .grid-form{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  body{font-size:14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid-form{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr 1fr}
+  section.card{padding:14px}
+  .links a{font-size:.78rem;padding:5px 10px}
+  button{padding:9px 12px}
+  /* tables become cards on the phone */
+  table.cards{min-width:0}
+  table.cards thead{display:none}
+  table.cards tr{display:block;border-bottom:2px solid #2c1a5e;padding:8px 4px}
+  table.cards td{display:flex;justify-content:space-between;gap:10px;border:0;padding:4px 8px}
+  table.cards td::before{content:attr(data-l);color:var(--muted);font-size:.78rem;white-space:nowrap}
+  table.cards td .acts{justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="top">
+      <a class="logo" href="#">IRON<span>GYM</span><small>Data Structures</small></a>
+      <div class="links">
+        <a id="site-link" href="#" target="_blank" rel="noopener">الموقع ↗</a>
+        <a id="admin-link" href="#" target="_blank" rel="noopener">لوحة الإدارة ↗</a>
+      </div>
+    </div>
+    <nav class="tabs">
+      <a href="#members">الأعضاء</a>
+      <a href="#sorted">الترتيب</a>
+      <a href="#queue">طابور الطلبات</a>
+      <a href="#undo">Undo</a>
+      <a href="#attendance">الحضور</a>
+      <a href="#log">السجل</a>
+      <a href="#plans">الباقات</a>
+      <a href="#bench">التجارب</a>
+      <a href="#complexity">التعقيد</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div id="db-status" class="status off">جارٍ الاتصال...</div>
+
+  <div class="stats">
+    <div class="stat"><b id="s-members">0</b><span>عضو مسجل</span></div>
+    <div class="stat"><b id="s-queue">0</b><span>طلب في الطابور</span></div>
+    <div class="stat"><b id="s-att">0</b><span>حضور النهارده</span></div>
+    <div class="stat"><b id="s-undo">0</b><span>خطوة Undo</span></div>
+  </div>
+
+  <!-- 1) Members: CRUD + Linear Search on Singly Linked List with Tail -->
+  <section id="members" class="card">
+    <h2>إدارة الأعضاء <span class="ds">Singly Linked List + Tail</span></h2>
+    <p class="hint">كل طلب بيتسجل من صفحة "اشترك الآن" في الموقع بيتحفظ في MySQL، والبرنامج بيسحبه ويضيفه في آخر القائمة (addLast بـ <span class="ltr">O(1)</span> بسبب الـ tail). الإضافة والتعديل والحذف هنا بيتحفظوا في نفس الداتابيز.</p>
+
+    <form id="member-form" class="grid-form" autocomplete="off">
+      <input type="hidden" name="id" id="f-id">
+      <div><label for="f-name">الاسم بالكامل</label><input id="f-name" name="fullName" required maxlength="150"></div>
+      <div><label for="f-phone">رقم الهاتف</label><input id="f-phone" name="phone" required inputmode="tel" maxlength="30"></div>
+      <div><label for="f-email">البريد (اختياري)</label><input id="f-email" name="email" type="email" maxlength="190"></div>
+      <div><label for="f-plan">الباقة</label><select id="f-plan" name="plan"></select></div>
+      <div><label for="f-goal">الهدف</label><select id="f-goal" name="goal"></select></div>
+      <div><label for="f-msg">ملاحظات</label><input id="f-msg" name="message" maxlength="3000"></div>
+      <div class="wide row">
+        <button class="primary" type="submit" id="f-submit">إضافة عضو</button>
+        <button class="ghost" type="button" id="f-cancel" hidden>إلغاء التعديل</button>
+      </div>
+    </form>
+
+    <div class="row" style="margin-top:16px">
+      <input id="q" placeholder="بحث خطي (Linear Search) بالاسم أو الهاتف أو الرقم">
+      <select id="q-field" style="flex:0 1 150px">
+        <option value="all">كل الحقول</option>
+        <option value="name">الاسم</option>
+        <option value="phone">الهاتف</option>
+        <option value="email">البريد</option>
+        <option value="id">الرقم #</option>
+      </select>
+      <button class="pink" id="q-go" type="button">بحث</button>
+      <button class="ghost" id="q-clear" type="button">عرض الكل</button>
+    </div>
+    <p id="search-info" class="hint"></p>
+
+    <div class="viz" id="viz-members"></div>
+
+    <div class="table-wrap">
+      <table class="cards">
+        <thead><tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>الباقة</th><th>الهدف</th><th>التسجيل</th><th>إجراء</th></tr></thead>
+        <tbody id="members-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2) Sorted list: Doubly Linked List with Tail -->
+  <section id="sorted" class="card">
+    <h2>الأعضاء مرتبين بالاسم <span class="ds">Doubly Linked List + Tail</span></h2>
+    <p class="hint">كل عضو بيدخل بـ Sorted Insert في مكانه الصح. من الـ head يبقى أ ← ي، ومن الـ tail بالعكس (prev) من غير ما نرتب تاني.</p>
+    <div class="row">
+      <div class="seg">
+        <button type="button" data-order="asc" class="on">من الـ head (تصاعدي)</button>
+        <button type="button" data-order="desc">من الـ tail (تنازلي)</button>
+      </div>
+    </div>
+    <div class="viz" id="viz-sorted"></div>
+  </section>
+
+  <!-- 3) Review queue -->
+  <section id="queue" class="card">
+    <h2>طابور مراجعة الطلبات <span class="ds" id="q-kind">Queue</span></h2>
+    <p class="hint">الطلبات الجديدة اللي جاية من الموقع بتدخل الطابور (enqueue عند الـ rear)، و"استدعاء التالي" بيطلع أقدم طلب (dequeue من الـ front) ويتسجل في جدول member_reviews إنه اتراجع.</p>
+    <div class="row">
+      <div class="seg" id="queue-seg">
+        <button type="button" data-type="array">Circular Array (سعة 8)</button>
+        <button type="button" data-type="linked">Linked List (مفتوح)</button>
+      </div>
+      <button class="primary" id="call-next" type="button">استدعاء التالي (dequeue)</button>
+    </div>
+    <p id="queue-info" class="hint"></p>
+    <div id="viz-queue"></div>
+  </section>
+
+  <!-- 4) Undo stack -->
+  <section id="undo" class="card">
+    <h2>التراجع Undo <span class="ds" id="u-kind">Stack</span></h2>
+    <p class="hint">كل إضافة / تعديل / حذف / حضور بيتعمله push. زرار Undo بيعمل pop لآخر عملية (LIFO) ويرجعها في الداتابيز كمان.</p>
+    <div class="row">
+      <div class="seg" id="stack-seg">
+        <button type="button" data-type="array">Array (10 خطوات)</button>
+        <button type="button" data-type="linked">Linked List (غير محدود)</button>
+      </div>
+      <button class="pink" id="undo-btn" type="button">↶ Undo (pop)</button>
+    </div>
+    <p id="undo-info" class="hint"></p>
+    <div class="two">
+      <div><label>الـ Stack (الـ top فوق)</label><div class="stackbox" id="viz-undo"></div></div>
+      <div id="undo-array-wrap"><label>خانات الـ Array</label><div class="cells" id="viz-undo-cells"></div></div>
+    </div>
+  </section>
+
+  <!-- 5) Attendance: Doubly Linked List without Tail -->
+  <section id="attendance" class="card">
+    <h2>كشف الحضور النهارده <span class="ds">Doubly Linked List (no Tail)</span></h2>
+    <p class="hint">تسجيل الحضور بيضيف في أول القائمة (addFirst بـ <span class="ltr">O(1)</span>)، وأزرار السابق/التالي بتمشي بـ prev و next. إلغاء الحضور بيفك العقدة بـ <span class="ltr">O(1)</span>.</p>
+    <div class="row">
+      <select id="att-member" style="flex:1 1 220px"></select>
+      <button class="primary" id="att-checkin" type="button">تسجيل حضور</button>
+    </div>
+    <div class="current" id="att-current"></div>
+    <div class="row">
+      <button id="att-prev" type="button">→ السابق (prev)</button>
+      <button id="att-next" type="button">التالي (next) ←</button>
+      <button class="danger" id="att-remove" type="button">إلغاء حضور الحالي</button>
+    </div>
+    <div class="viz" id="viz-att"></div>
+  </section>
+
+  <!-- 6) Log: Singly Linked List without Tail -->
+  <section id="log" class="card">
+    <h2>سجل العمليات <span class="ds">Singly Linked List (no Tail)</span></h2>
+    <p class="hint">أحدث عملية دايمًا في الـ head (addFirst بـ <span class="ltr">O(1)</span>). بنحتفظ بآخر 40 عملية بس (removeLast).</p>
+    <ul class="log" id="log-list"></ul>
+  </section>
+
+  <!-- 7) Plans: Array -->
+  <section id="plans" class="card">
+    <h2>الباقات <span class="ds">Array (هيكل مساعد)</span></h2>
+    <p class="hint">4 باقات عددها ثابت ومعروف، فالأنسب Array: الوصول بالفهرس <span class="ltr">O(1)</span>. وتحت كل باقة عدد المشتركين فيها.</p>
+    <div class="plans" id="plans-box"></div>
+  </section>
+
+  <!-- 8) Benchmark -->
+  <section id="bench" class="card">
+    <h2>تجارب الأداء <span class="ds">100 / 1,000 / 10,000</span></h2>
+    <p class="hint">بنقيس الوقت الفعلي لكل هيكل على أحجام مختلفة، ونقارن الإضافة في آخر Singly من غير Tail ومع Tail، والـ Stack والـ Queue بالطريقتين.</p>
+    <button class="primary" id="bench-run" type="button">شغّل التجارب</button>
+    <div class="table-wrap" id="bench-wrap" hidden>
+      <table>
+        <thead><tr><th>العملية</th><th>التعقيد</th><th class="ltr">n = 100</th><th class="ltr">n = 1,000</th><th class="ltr">n = 10,000</th></tr></thead>
+        <tbody id="bench-body"></tbody>
+      </table>
+    </div>
+    <p class="note">لاحظ: في Singly من غير Tail الوقت بيكبر حوالي 100 مرة لما n تكبر 10 مرات، لأن إضافة n عنصر تعقيدها <span class="ltr">O(n²)</span>. أما مع Tail بيكبر حوالي 10 مرات بس، لأن تعقيدها <span class="ltr">O(n)</span>.</p>
+  </section>
+
+  <!-- 9) Complexity table -->
+  <section id="complexity" class="card">
+    <h2>جدول الهياكل والتعقيد الزمني والمكاني</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الهيكل</th><th>وظيفته في المشروع</th><th>العمليات</th><th>الزمن</th><th>المكان</th></tr></thead>
+        <tbody>
+          <tr><td>Singly Linked List بدون Tail</td><td>سجل العمليات (الأحدث أولًا)</td><td>addFirst / removeFirst<br>addLast / removeLast</td><td class="ltr">O(1)<br>O(n)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Singly Linked List مع Tail</td><td>الأعضاء بترتيب التسجيل + البحث الخطي</td><td>addLast / addFirst<br>removeLast<br>Linear Search / حذف / تعديل</td><td class="ltr">O(1)<br>O(n)<br>O(n)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Doubly Linked List بدون Tail</td><td>كشف الحضور + السابق/التالي</td><td>addFirst / unlink(node)<br>prev / next<br>addLast</td><td class="ltr">O(1)<br>O(1)<br>O(n)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Doubly Linked List مع Tail</td><td>الأعضاء مرتبين بالاسم</td><td>Sorted Insert<br>addFirst / addLast / removeLast<br>عرض عكسي من الـ tail</td><td class="ltr">O(n)<br>O(1)<br>O(n)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Stack باستخدام Array</td><td>Undo محدود (10 خطوات)</td><td>push / pop / peek<br>Overflow / Underflow</td><td class="ltr">O(1)</td><td class="ltr">O(capacity)</td></tr>
+          <tr><td>Stack باستخدام Linked List</td><td>Undo غير محدود</td><td>push / pop عند الـ head</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Queue باستخدام Circular Array</td><td>طابور مراجعة الطلبات بسعة 8</td><td>enqueue / dequeue / peek<br>Overflow / Underflow</td><td class="ltr">O(1)</td><td class="ltr">O(capacity)</td></tr>
+          <tr><td>Queue باستخدام Linked List</td><td>طابور مراجعة مفتوح</td><td>enqueue عند tail / dequeue عند head</td><td class="ltr">O(1)</td><td class="ltr">O(n)</td></tr>
+          <tr><td>Array (هيكل مساعد)</td><td>الباقات الأربعة وأسعارها</td><td>get / set بالفهرس<br>indexOf</td><td class="ltr">O(1)<br>O(n)</td><td class="ltr">O(n)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>IRON GYM — مشروع هياكل البيانات (Java) مربوط بالموقع وقاعدة البيانات MySQL</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const MAX_NODES = 12;   // nodes drawn before "..."
+let state = null, order = "asc", query = "", queryField = "all", formsReady = false;
+
+// links to the PHP website on the same PC (XAMPP / Apache on port 80)
+const siteBase = location.protocol + "//" + location.hostname + "/iron_gym/";
+$("site-link").href = siteBase + "contact.html";
+$("admin-link").href = siteBase + "admin/";
+
+function toast(msg, ok = true) {
+  if (!msg) return;
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (ok ? "" : " err");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.className = "toast" + (ok ? "" : " err"), 3800);
+}
+
+async function load() {
+  const params = new URLSearchParams({ q: query, field: queryField, order });
+  try {
+    const r = await fetch("/api/state?" + params);
+    state = await r.json();
+    render();
+  } catch (e) {
+    $("db-status").className = "status off";
+    $("db-status").textContent = "البرنامج (Java) مش شغال — شغّل run.bat وبعدين اعمل Refresh";
+  }
+}
+
+async function act(name, data = {}) {
+  try {
+    const r = await fetch("/api/" + name, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams(data)
+    });
+    const res = await r.json();
+    toast(res.message, res.ok);
+    await load();
+    return res.ok;
+  } catch (e) {
+    toast("مفيش اتصال بالبرنامج", false);
+    return false;
+  }
+}
+
+// ---------- drawing helpers ----------
+function nodeHtml(value, sub, tags = [], cur = false) {
+  const top = tags[0] ? `<span class="tag">${esc(tags[0])}</span>` : "";
+  const bottom = tags[1] ? `<span class="tag t2">${esc(tags[1])}</span>` : "";
+  return `<div class="node${cur ? " cur" : ""}">${top}<span class="v">${esc(value)}</span><span class="i">${esc(sub)}</span>${bottom}</div>`;
+}
+
+/** Draw a linked list: items = [{v, sub, tags, cur}], arrow = "→" or "⇄" */
+function drawList(el, items, arrow, emptyText, showNullStart) {
+  if (!items.length) { el.innerHTML = `<span class="null">head = null — ${esc(emptyText)}</span>`; return; }
+  let html = showNullStart ? `<span class="null">null</span><span class="arrow">←</span>` : "";
+  const shown = items.slice(0, MAX_NODES);
+  shown.forEach((it, i) => {
+    html += nodeHtml(it.v, it.sub, it.tags, it.cur);
+    if (i < shown.length - 1) html += `<span class="arrow">${arrow}</span>`;
+  });
+  if (items.length > MAX_NODES) {
+    const last = items[items.length - 1];
+    html += `<span class="arrow">${arrow}</span><span class="more">… ${items.length - MAX_NODES - 1} عقدة …</span><span class="arrow">${arrow}</span>` + nodeHtml(last.v, last.sub, last.tags, last.cur);
+  }
+  html += `<span class="arrow">→</span><span class="null">null</span>`;
+  el.innerHTML = html;
+}
+
+// ---------- render everything ----------
+function render() {
+  const s = state;
+  $("db-status").className = "status " + (s.db.online ? "on" : "off");
+  $("db-status").textContent = (s.db.online ? "✔ " : "⚠ ") + s.db.status;
+  $("s-members").textContent = s.membersSize;
+  $("s-queue").textContent = s.queue.size;
+  $("s-att").textContent = s.attendance.items.length;
+  $("s-undo").textContent = s.undo.size;
+
+  if (!formsReady) {
+    $("f-plan").innerHTML = s.plans.map(p => `<option>${esc(p.name)}</option>`).join("");
+    $("f-goal").innerHTML = s.goals.map(g => `<option>${esc(g)}</option>`).join("");
+    formsReady = true;
+  }
+
+  // members (registration order / search result)
+  const list = s.results ?? s.members;
+  if (s.results) {
+    $("search-info").textContent = s.results.length
+      ? `Linear Search: لقينا ${s.results.length} نتيجة من ${s.membersSize} عضو`
+      : "Linear Search: مفيش عضو بالبيانات دي ❌";
+  } else {
+    $("search-info").textContent = "";
+  }
+  $("members-body").innerHTML = list.length ? list.map(m => `
+    <tr>
+      <td data-l="#">${m.id}</td>
+      <td data-l="الاسم">${esc(m.fullName)}</td>
+      <td data-l="الهاتف" class="ltr">${esc(m.phone)}</td>
+      <td data-l="الباقة">${esc(m.plan)}</td>
+      <td data-l="الهدف">${esc(m.goal)}</td>
+      <td data-l="التسجيل" class="ltr">${esc(m.createdAt)}</td>
+      <td data-l="إجراء"><div class="acts">
+        <button class="small" data-edit="${m.id}">تعديل</button>
+        <button class="small primary" data-checkin="${m.id}">حضور</button>
+        <button class="small danger" data-del="${m.id}">حذف</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">لا يوجد أعضاء</td></tr>`;
+
+  const all = s.members;
+  drawList($("viz-members"), all.map((m, i) => ({
+    v: m.fullName, sub: "#" + m.id,
+    tags: [i === 0 ? "head" : "", i === all.length - 1 ? "tail" : ""]
+  })), "→", "القائمة فاضية");
+
+  // sorted (doubly with tail)
+  document.querySelectorAll("[data-order]").forEach(b => b.classList.toggle("on", b.dataset.order === s.order));
+  const sd = s.sorted, desc = s.order === "desc";
+  drawList($("viz-sorted"), sd.map((m, i) => ({
+    v: m.fullName, sub: "#" + m.id,
+    tags: [i === 0 ? (desc ? "tail" : "head") : "", i === sd.length - 1 ? (desc ? "head" : "tail") : ""]
+  })), "⇄", "القائمة فاضية", true);
+
+  // queue
+  const q = s.queue;
+  $("q-kind").textContent = q.kind;
+  document.querySelectorAll("#queue-seg button").forEach(b => b.classList.toggle("on", (b.dataset.type === "array") === q.isArray));
+  $("queue-info").textContent = `الحجم: ${q.size}` + (q.capacity > 0 ? ` / ${q.capacity}` : " (بدون حد)")
+    + (q.isArray ? ` — front = ${q.front}، rear = ${q.rear}` : "")
+    + (q.waitingOutside ? ` — ⚠ Overflow: ${q.waitingOutside} طلب مستني بره لحد ما يفضى مكان` : "")
+    + (q.size === 0 ? " — الطابور فاضي" : "");
+  $("call-next").disabled = q.size === 0;
+  if (q.isArray) {
+    $("viz-queue").innerHTML = `<div class="cells">` + q.slots.map((v, i) => {
+      const tags = [];
+      if (q.size && i === q.front) tags.push(`<span class="tag">front</span>`);
+      if (q.size && i === q.rear) tags.push(`<span class="tag t2">rear</span>`);
+      return `<div class="cell${v ? " full" : ""}">${tags.join("")}<span class="idx">[${i}]</span><span class="v">${v ? esc(v) : "—"}</span></div>`;
+    }).join("") + `</div>`;
+  } else {
+    const box = document.createElement("div");
+    box.className = "viz";
+    drawList(box, q.items.map((m, i) => ({
+      v: m.fullName, sub: "#" + m.id,
+      tags: [i === 0 ? "front (head)" : "", i === q.items.length - 1 ? "rear (tail)" : ""]
+    })), "→", "الطابور فاضي");
+    $("viz-queue").innerHTML = "";
+    $("viz-queue").appendChild(box);
+  }
+
+  // undo stack
+  const u = s.undo;
+  $("u-kind").textContent = u.kind;
+  document.querySelectorAll("#stack-seg button").forEach(b => b.classList.toggle("on", (b.dataset.type === "array") === u.isArray));
+  $("undo-info").textContent = `الحجم: ${u.size}` + (u.capacity > 0 ? ` / ${u.capacity}` : " (بدون حد)")
+    + (u.isArray ? ` — top = ${u.top}` : "")
+    + (u.capacity > 0 && u.size >= u.capacity ? " — ⚠ الـ Stack مليان (أي push جديد = Overflow)" : "")
+    + (u.size === 0 ? " — فاضي (pop هنا = Underflow)" : "");
+  $("viz-undo").innerHTML = u.items.length
+    ? u.items.map((l, i) => `<div class="it${i === 0 ? " top" : ""}"><span>${esc(l)}</span>${i === 0 ? "<b>← top</b>" : ""}</div>`).join("")
+    : `<span class="null">top = null</span>`;
+  $("undo-array-wrap").hidden = !u.isArray;
+  if (u.isArray) {
+    $("viz-undo-cells").innerHTML = u.slots.map((v, i) =>
+      `<div class="cell${v ? " full" : ""}">${i === u.top ? '<span class="tag">top</span>' : ""}<span class="idx">[${i}]</span><span class="v">${v ? esc(v) : "—"}</span></div>`).join("");
+  }
+
+  // attendance
+  const a = s.attendance, cur = a.items[a.cursor];
+  const options = s.members.map(m => `<option value="${m.id}">#${m.id} — ${esc(m.fullName)}</option>`).join("");
+  const sel = $("att-member"), keep = sel.value;
+  if (sel.dataset.sig !== options) { sel.innerHTML = options || `<option value="">لا يوجد أعضاء</option>`; sel.dataset.sig = options; sel.value = keep || sel.value; }
+  $("att-current").innerHTML = cur
+    ? `العضو الحالي (${a.cursor + 1} من ${a.items.length}): <strong>${esc(cur.name)}</strong> — #${cur.memberId} — <span class="ltr">${esc(cur.time)}</span>`
+    : "مفيش حد سجل حضور النهارده";
+  $("att-prev").disabled = !cur || a.cursor === 0;
+  $("att-next").disabled = !cur || a.cursor === a.items.length - 1;
+  $("att-remove").disabled = !cur;
+  drawList($("viz-att"), a.items.map((x, i) => ({
+    v: x.name, sub: x.time, tags: [i === 0 ? "head" : "", i === a.cursor ? "الحالي" : ""], cur: i === a.cursor
+  })), "⇄", "مفيش حضور", true);
+
+  // log
+  $("log-list").innerHTML = s.log.length
+    ? s.log.map((e, i) => `<li><time>${esc(e.time)}</time><span>${i === 0 ? "<b>head →</b> " : ""}${esc(e.text)}</span></li>`).join("")
+    : `<li class="empty">السجل فاضي</li>`;
+
+  // plans array
+  const maxCount = Math.max(1, ...s.plans.map(p => p.count));
+  $("plans-box").innerHTML = s.plans.map(p => `
+    <div class="plan"><span class="idx">[${p.index}]</span><b>${esc(p.name)}</b>
+    <span>${p.price} جنيه</span><span>${p.count} مشترك</span>
+    <div class="bar" style="width:${Math.round(p.count / maxCount * 100)}%"></div></div>`).join("");
+}
+
+// ---------- events ----------
+const form = $("member-form");
+function resetForm() {
+  form.reset();
+  $("f-id").value = "";
+  $("f-submit").textContent = "إضافة عضو";
+  $("f-cancel").hidden = true;
+}
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form));
+  const editing = !!data.id;
+  const ok = await act(editing ? "update" : "add", data);
+  if (ok) resetForm();
+});
+$("f-cancel").addEventListener("click", resetForm);
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || !state) return;
+  if (b.dataset.edit) {
+    const m = state.members.find(x => String(x.id) === b.dataset.edit);
+    if (!m) return;
+    $("f-id").value = m.id; $("f-name").value = m.fullName; $("f-phone").value = m.phone;
+    $("f-email").value = m.email; $("f-plan").value = m.plan; $("f-goal").value = m.goal; $("f-msg").value = m.message;
+    $("f-submit").textContent = "حفظ التعديل #" + m.id;
+    $("f-cancel").hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (b.dataset.del) {
+    if (confirm("متأكد من حذف العضو #" + b.dataset.del + "؟ (تقدر ترجعه بـ Undo)")) act("delete", { id: b.dataset.del });
+  } else if (b.dataset.checkin) {
+    act("checkin", { id: b.dataset.checkin });
+  } else if (b.dataset.order) {
+    order = b.dataset.order; load();
+  } else if (b.closest("#queue-seg")) {
+    act("queue", { type: b.dataset.type });
+  } else if (b.closest("#stack-seg")) {
+    act("stack", { type: b.dataset.type });
+  }
+});
+
+function doSearch() { query = $("q").value; queryField = $("q-field").value; load(); }
+$("q-go").addEventListener("click", doSearch);
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+$("q-clear").addEventListener("click", () => { $("q").value = ""; query = ""; load(); });
+$("call-next").addEventListener("click", () => act("callnext"));
+$("undo-btn").addEventListener("click", () => act("undo"));
+$("att-checkin").addEventListener("click", () => { if ($("att-member").value) act("checkin", { id: $("att-member").value }); });
+$("att-prev").addEventListener("click", () => act("att-prev"));
+$("att-next").addEventListener("click", () => act("att-next"));
+$("att-remove").addEventListener("click", () => act("att-remove"));
+
+$("bench-run").addEventListener("click", async () => {
+  const btn = $("bench-run");
+  btn.disabled = true; btn.textContent = "جارٍ القياس...";
+  try {
+    const r = await (await fetch("/api/benchmark")).json();
+    const fmt = v => v < 1 ? v.toFixed(3) + " ms" : v.toFixed(2) + " ms";
+    $("bench-body").innerHTML = r.tests.map((t, i) =>
+      `<tr><td class="ltr" style="text-align:right">${esc(t.name)}</td><td class="ltr">${esc(t.complexity)}</td>${r.ms.map(row => `<td class="ltr">${fmt(row[i])}</td>`).join("")}</tr>`).join("");
+    $("bench-wrap").hidden = false;
+  } catch (e) { toast("التجارب فشلت", false); }
+  btn.disabled = false; btn.textContent = "شغّل التجارب تاني";
+});
+
+load();
+setInterval(load, 4000);   // pulls new registrations from the website automatically
+</script>
+</body>
+</html>
