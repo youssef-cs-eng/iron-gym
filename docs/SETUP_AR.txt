@@ -1,0 +1,136 @@
+IRON GYM — مشروع هياكل البيانات مربوط بالموقع وقاعدة البيانات
+=================================================================
+
+محتوى المشروع
+--------------
+iron_gym\      الموقع زي ما هو بالظبط (HTML / CSS / JS / PHP) — متغيرش فيه أي حاجة
+ds-java\       جزء هياكل البيانات (Java)
+   src\gym\ds\        الـ 9 هياكل مكتوبين بإيدنا (كل واحد فيه كلاس Node بتاعه)
+   src\gym\db\        الربط بـ MySQL (نفس داتابيز الموقع iron_gym)
+   src\gym\service\   GymService (كل العمليات) + Benchmark (تجارب الأداء)
+   src\gym\web\       سيرفر صغير بيعرض صفحة الداشبورد على الكمبيوتر والموبايل
+   web\dashboard.html صفحة هياكل البيانات (Responsive)
+   lib\               درايفر MariaDB/MySQL (JDBC)
+   out\               ملفات متجمعة جاهزة (لو مفيش javac)
+   run.bat            تشغيل على ويندوز
+   run.sh             تشغيل على ماك / لينكس
+   ds_tables.sql      جدولين إضافيين (اختياري — البرنامج بيعملهم لوحده)
+
+
+المطلوب على الجهاز
+-------------------
+1) XAMPP (فيه Apache + MySQL + PHP)
+2) Java JDK 17 أو أحدث (مثلاً من adoptium.net)
+
+
+خطوات التشغيل (ويندوز)
+-----------------------
+1) فك الضغط، وانسخ فولدر  iron_gym  جوه  C:\xampp\htdocs\
+   (فولدر ds-java سيبه في أي مكان، مثلاً على الديسكتوب)
+
+2) افتح XAMPP Control Panel واعمل Start لـ Apache و MySQL
+
+3) افتح  http://localhost/phpmyadmin
+   Import  ←  اختار ملف  iron_gym\database.sql  ←  Go
+   (ده بيعمل داتابيز iron_gym وجدول registrations)
+
+4) افتح الموقع:   http://localhost/iron_gym/
+   جرب تسجل من صفحة "اشترك الآن" — الطلب بيتحفظ في الداتابيز
+
+5) شغّل هياكل البيانات: دبل كليك على  ds-java\run.bat
+   هيظهر:  [OK] Connected to MySQL
+   وبعدين افتح:   http://localhost:8080
+   (أول ما ويندوز يسأل عن الـ Firewall اختار Allow على Private networks)
+
+6) سيب صفحة الداشبورد مفتوحة وسجّل طلب جديد من الموقع:
+   في خلال 4 ثواني هيظهر في الداشبورد ويدخل طابور المراجعة تلقائي.
+
+لو run.bat مش لاقي config.php: البرنامج بيستخدم إعدادات XAMPP العادية
+(root من غير باسورد، داتابيز iron_gym). لو انت حاطط باسورد لـ MySQL
+اكتبه في  iron_gym\config.php  في  'db_pass'  والبرنامج هيقرأه من هناك.
+
+لو MySQL مش شغال: البرنامج بيشتغل "وضع تجريبي" ببيانات وهمية
+ومكتوب فوق في الصفحة إنه مش متصل — شغّل MySQL واقفل البرنامج وافتحه تاني.
+
+
+التشغيل على الموبايل
+---------------------
+1) الموبايل والكمبيوتر لازم يكونوا على نفس الواي فاي
+2) لما تشغّل run.bat هيكتبلك سطر زي:
+      On the phone: http://192.168.1.5:8080
+   افتح اللينك ده من متصفح الموبايل → داشبورد هياكل البيانات
+3) الموقع نفسه من الموبايل:   http://192.168.1.5/iron_gym/
+   (نفس الرقم بتاع الكمبيوتر بس من غير :8080)
+لو مفتحش: اسمح لـ Java و Apache في Windows Firewall على Private network.
+
+
+التشغيل من IntelliJ (لو حابب)
+-----------------------------
+Open ← فولدر ds-java
+File ← Project Structure ← Libraries ← + ← اختار  lib\mariadb-java-client-2.7.6.jar
+Mark Directory as Sources Root على فولدر src
+Run ← gym.Main   (Working directory لازم يكون فولدر ds-java)
+
+تجارب الأداء لوحدها في الكونسول:
+   java -cp out gym.service.Benchmark
+
+
+كل هيكل بيعمل إيه في المشروع
+-----------------------------
+ممنوع java.util.LinkedList / Stack / ArrayDeque / Queue / ArrayList — كلهم مكتوبين بإيدنا.
+
+1) Singly Linked List بدون Tail      ← src\gym\ds\SinglyLinkedList.java
+   سجل العمليات: أحدث عملية في الـ head (addFirst = O(1))، بنحتفظ بآخر 40 (removeLast = O(n))
+
+2) Singly Linked List مع Tail        ← src\gym\ds\SinglyLinkedListTail.java
+   القائمة الأساسية للأعضاء بترتيب التسجيل. أي طلب جديد من الموقع يتضاف في الآخر (addLast = O(1))
+   البحث الخطي Linear Search + التعديل + الحذف = O(n)
+
+3) Doubly Linked List بدون Tail      ← src\gym\ds\DoublyLinkedList.java
+   كشف الحضور النهارده: تسجيل الحضور addFirst = O(1)
+   أزرار السابق / التالي بتمشي بـ prev و next، وإلغاء الحضور unlink = O(1)
+
+4) Doubly Linked List مع Tail        ← src\gym\ds\DoublyLinkedListTail.java
+   الأعضاء مرتبين بالاسم بـ Sorted Insert (O(n))، والعرض العكسي بيبدأ من الـ tail بـ prev
+
+5) Stack باستخدام Array              ← src\gym\ds\ArrayStack.java
+   Undo محدود بـ 10 خطوات — فيه Overflow لما يتملي و Underflow لما يفضى
+
+6) Stack باستخدام Linked List        ← src\gym\ds\LinkedStack.java
+   Undo غير محدود — push و pop عند الـ head = O(1)
+
+7) Queue باستخدام Circular Array     ← src\gym\ds\CircularArrayQueue.java
+   طابور مراجعة الطلبات بسعة 8 — front و rear بيلفوا بـ (i + 1) % capacity
+   لو اتملى: Overflow والطلبات الزيادة بتستنى بره لحد ما يفضى مكان
+
+8) Queue باستخدام Linked List        ← src\gym\ds\LinkedQueue.java
+   نفس الطابور من غير حد — enqueue عند الـ tail و dequeue من الـ head
+
+9) Array (هيكل مساعد)               ← src\gym\ds\FixedArray.java
+   الباقات الأربعة وأسعارها (عددها ثابت) — الوصول بالفهرس O(1) — وعدد المشتركين في كل باقة
+
+المقارنة بين أشكال التنفيذ:
+   - الـ Stack والـ Queue ليهم Interface واحدة (MyStack و MyQueue)
+     ومن الداشبورد تقدر تبدّل بين Array و Linked List والبيانات بتتنقل
+   - قسم "التجارب" بيقيس الوقت على 100 و 1,000 و 10,000 عنصر
+     ويقارن الإضافة في آخر Singly من غير Tail (O(n²)) ومع Tail (O(n))
+
+الحالات الحدية اللي البرنامج بيتعامل معاها برسالة واضحة:
+   القائمة الفاضية، عنصر مش موجود، رقم هاتف متكرر، بيانات غلط (نفس قواعد api/register.php)،
+   حذف الـ head أو الـ tail أو العقدة الوحيدة، Overflow عند امتلاء الـ Array،
+   Underflow عند pop أو dequeue من هيكل فاضي، حضور متكرر لنفس العضو في نفس اليوم.
+
+
+الربط بين الموقع والداتابيز وهياكل البيانات
+--------------------------------------------
+صفحة "اشترك الآن" في الموقع  →  api/register.php  →  MySQL (جدول registrations)
+                                                         ↓  كل 4 ثواني
+                         البرنامج يسحب الطلبات الجديدة ويضيفها في الهياكل
+                                                         ↓
+           إضافة / تعديل / حذف / Undo / حضور من الداشبورد بتتحفظ في نفس الداتابيز
+           فبتظهر كمان في لوحة إدارة الموقع  http://localhost/iron_gym/admin/
+           ولو حد حذف طلب من لوحة الإدارة، البرنامج بيلاحظ ويعيد التحميل لوحده.
+
+جداول جديدة بيعملها البرنامج لوحده (مش بيلمس جدول registrations في التصميم):
+   member_reviews  ← الطلبات اللي اتعملها dequeue (اتراجعت)
+   attendance      ← كشف الحضور
