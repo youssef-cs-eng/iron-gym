@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON GYM | الصفحة الرئيسية</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header id="header">
+        <nav class="navbar container">
+            <a href="index.html" class="logo">IRON<span>GYM</span></a>
+            <button id="menu-toggle" class="menu-btn" aria-label="فتح القائمة">☰</button>
+            <ul id="nav-links" class="nav-list">
+                <li><a href="index.html" class="active">الرئيسية</a></li>
+                <li><a href="about.html">من نحن</a></li>
+                <li><a href="programs.html">البرامج والجدول</a></li>
+                <li><a href="bmi.html">حاسبة BMI</a></li>
+                <li><a href="pricing.html">الباقات</a></li>
+                <li><a href="contact.html" class="btn-nav">اشترك الآن</a></li>
+            </ul>
+            <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">EN</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- قسم البداية -->
+        <section id="home" class="hero-section">
+            <div class="container hero-content">
+                <span class="badge-top">أقوى نادي رياضي متكامل</span>
+                <h1>اصنع نسختك الأقوى معنا</h1>
+                <p>أحدث الأجهزة الرياضية، مدربون معتمدون، برامج تدريبية وتغذية مبنية على أسس علمية، وبيئة تحفزك للاستمرار.</p>
+                <div class="hero-buttons">
+                    <a href="pricing.html" class="btn btn-primary">تصفح الباقات</a>
+                    <a href="programs.html" class="btn btn-secondary">استكشف البرامج</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="video-showcase section" id="gym-video">
+            <div class="container video-grid">
+                <div class="video-copy">
+                    <span class="badge-top">IRON GYM EXPERIENCE</span>
+                    <h2 class="section-title">شوف أجواء <span>التحدي</span></h2>
+                    <p>مساحة تدريب مجهزة، أجواء محفزة، وخطوات عملية تساعدك تبدأ رحلتك الرياضية بثقة.</p>
+                    <a href="programs.html" class="btn btn-primary">اكتشف برامجنا</a>
+                </div>
+                <div class="video-frame">
+                    <video controls autoplay muted loop playsinline preload="metadata" poster="images/gym-hero.jpeg">
+                        <source src="videos/iron-gym-intro.mp4" type="video/mp4">
+                        متصفحك لا يدعم تشغيل الفيديو.
+                    </video>
+                    <span class="video-caption">TRAIN • FOCUS • PROGRESS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط الإحصائيات -->
+        <section id="stats" class="section stats-section">
+            <div class="container stats-grid">
+                <div class="stat-box">
+                    <h2 class="stat-number" data-target="1500">1500+</h2>
+                    <p>عضو نشط</p>
+                </div>
+                <div class="stat-box">
+                    <h2 class="stat-number" data-target="120">120+</h2>
+                    <p>جهاز ومعدة حديثة</p>
+                </div>
+                <div class="stat-box">
+                    <h2 class="stat-number" data-target="25">25+</h2>
+                    <p>مدرب ومختص تغذية</p>
+                </div>
+                <div class="stat-box">
+                    <h2 class="stat-number" data-target="10">10+</h2>
+                    <p>سنوات خبرة</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- نبذة مختصرة -->
+        <section id="quick-about" class="section">
+            <div class="container about-grid">
+                <div class="about-image">
+                    <img src="images/gym-hero.jpeg" alt="صالة الجيم الرئيسية" width="640" height="360">
+                </div>
+                <div class="about-text">
+                    <h2 class="section-title">بيئة مصممة <span>لتحقيق النتائج</span></h2>
+                    <p>سواء كان هدفك بناء العضلات، حرق الدهون، رفع اللياقة البدنية، أو التعافي بعد إصابة، نوفر لك خطة واضحة ومتابعة مستمرة.</p>
+                    <ul class="features-list">
+                        <li>صالة حديد وأوزان حرة بمواصفات احترافية</li>
+                        <li>منطقة مخصصة للكارديو واللياقة الوظيفية</li>
+                        <li>متابعة شهرية للقياسات ونسب الدهون والعضلات</li>
+                    </ul>
+                    <a href="about.html" class="btn btn-outline">اعرف المزيد عنا</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- أبرز البرامج -->
+        <section id="featured-programs" class="section bg-dark">
+            <div class="container">
+                <h2 class="section-title text-center">أبرز برامجنا التدريبية</h2>
+                <div class="cards-grid">
+                    <article class="card program-card">
+                        <img src="images/bodybuilding.jpeg" alt="كمال الأجسام" width="350" height="200">
+                        <h3>كمال الأجسام والقوة</h3>
+                        <p>برامج تضخيم وتقسيم وتطوير القوة العضلية حسب مستواك.</p>
+                        <a href="programs.html" class="card-link">تفاصيل البرنامج ←</a>
+                    </article>
+
+                    <article class="card program-card">
+                        <img src="images/crossfit.jpeg" alt="كروس فت" width="350" height="200">
+                        <h3>كروس فت ولياقة</h3>
+                        <p>تمارين عالية الكثافة لتقوية التحمل العضلي والقلبي والرشاقة.</p>
+                        <a href="programs.html" class="card-link">تفاصيل البرنامج ←</a>
+                    </article>
+
+                    <article class="card program-card">
+                        <img src="images/fatloss.jpeg" alt="حرق الدهون" width="350" height="200">
+                        <h3>حرق الدهون وتنسيق القوام</h3>
+                        <p>دمج تمارين المقاومة والكارديو مع نظام غذائي عملي ومستدام.</p>
+                        <a href="programs.html" class="card-link">تفاصيل البرنامج ←</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- دعوة لاتخاذ إجراء -->
+        <section id="cta" class="section cta-section">
+            <div class="container cta-box text-center">
+                <h2>ابدأ رحلتك اليوم واحسب احتياجك</h2>
+                <p>جرّب حاسبة مؤشر كتلة الجسم والسعرات، أو احجز جلسة تقييم مجانية مع مدربينا.</p>
+                <div class="hero-buttons">
+                    <a href="bmi.html" class="btn btn-primary">احسب BMI الآن</a>
+                    <a href="contact.html" class="btn btn-secondary">احجز جلسة تقييم</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        <div class="container footer-grid">
+            <div>
+                <h3>IRON<span>GYM</span></h3>
+                <p>نادي متكامل لبناء القوة واللياقة البدنية.</p>
+            </div>
+            <div>
+                <h4>روابط سريعة</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">الرئيسية</a></li>
+                    <li><a href="about.html">من نحن</a></li>
+                    <li><a href="programs.html">البرامج والجدول</a></li>
+                    <li><a href="bmi.html">حاسبة BMI</a></li>
+                    <li><a href="pricing.html">الباقات</a></li>
+                    <li><a href="contact.html">تواصل معنا</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>تواصل معنا</h4>
+                <p>الهاتف: 01097577594 
+                  / 01060756110
+                  / 01501484898
+                  / 01095028357
+                  / 01093082058
+                </p>
+                <p>البريد: iron-gym@gmail.com</p>
+                <div class="social-links">
+                    <a href="#">Facebook</a>
+                    <a href="#">Instagram</a>
+                    <a href="#">WhatsApp</a>
+                </div>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 IRON GYM. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
